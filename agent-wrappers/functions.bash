@@ -88,3 +88,15 @@ feynman() {
 hermes() {
   op run --no-masking --env-file="$HOME/workspace/environments/agents.env" -- hermes "$@"
 }
+
+agy() {
+  local args=()
+  for arg in "$@"; do
+    if [[ "$arg" == "--yolo" ]]; then
+      args+=(--dangerously-skip-permissions --sandbox=false)
+    else
+      args+=("$arg")
+    fi
+  done
+  op run --no-masking --env-file="$HOME/workspace/environments/agents.env" -- agy "${args[@]}"
+}
