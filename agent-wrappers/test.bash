@@ -38,7 +38,12 @@ printf 'curl %s\n' "$*" >> "$HOME/probes"
 ((${PROBE_FAIL:-0} == 0))
 STUB
 
-chmod +x "$sandbox/bin/op" "$sandbox/bin/agent" "$sandbox/bin/curl"
+cat > "$sandbox/bin/pw-play" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$HOME/sounds"
+STUB
+
+chmod +x "$sandbox/bin/op" "$sandbox/bin/agent" "$sandbox/bin/curl" "$sandbox/bin/pw-play"
 for name in claude codex opencode letta pi feynman hermes; do
   ln -s agent "$sandbox/bin/$name"
 done
@@ -47,6 +52,10 @@ failures=0
 
 run() {
   bash -c 'source "$1"; shift; "$@"' _ "$here/functions.bash" "$@" 2>&1
+}
+
+run_and_wait() {
+  bash -c 'source "$1"; shift; "$@"; wait' _ "$here/functions.bash" "$@" 2>&1
 }
 
 expect() {
@@ -246,5 +255,15 @@ done
 expect "letta loads the letta env file" \
   "$(lines "op run --no-masking --env-file=$envs/letta.env" "letta one two")" \
   letta one two
+
+touch "$sandbox/alert.wav"
+rm -f "$HOME/sounds"
+AGENTS_OP_SOUND="$sandbox/alert.wav" run_and_wait claude >/dev/null
+expect_file "op plays AGENTS_OP_SOUND before authorizing" "$sandbox/alert.wav" "$HOME/sounds"
+
+rm -f "$HOME/sounds"
+AGENTS_OP_SOUND="$sandbox/missing.wav" run_and_wait opencode >/dev/null
+expect_file "op falls back to the freedesktop login sound when the clip is missing" \
+  "/usr/share/sounds/freedesktop/stereo/service-login.oga" "$HOME/sounds"
 
 ((failures == 0))
