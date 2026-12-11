@@ -1,5 +1,12 @@
 # shellcheck shell=bash
 # Agent wrappers — inject secrets via 1Password CLI
+op() {
+  local sound=${AGENTS_OP_SOUND:-$HOME/workspace/knowledge/langri-sha/_sources/assets/starcraft/probe-sounds/pprpss01.wav}
+  [[ -f $sound ]] || sound=/usr/share/sounds/freedesktop/stereo/service-login.oga
+  pw-play "$sound" &>/dev/null &
+  command op "$@"
+}
+
 _agents_gateway_url() {
   sed -n 's/^ANTHROPIC_BASE_URL=//p' "$HOME/workspace/environments/agents-gateway.env" 2>/dev/null
 }

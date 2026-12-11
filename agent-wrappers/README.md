@@ -17,6 +17,14 @@ reading the env files in `~/workspace/environments`.
 `claude --yolo` and `codex --yolo` map to each agent's bypass flag.
 `claude --qwen` adds `agents-qwen.env`.
 
+## Authorization sound
+
+`op` itself is wrapped to play a clip in the background before 1Password can
+prompt, as an audio hint that an agent launch is waiting on authorization. It
+plays `AGENTS_OP_SOUND`, defaulting to the StarCraft Probe clip `pprpss01.wav`
+in the knowledge vault, and falls back to the freedesktop login sound when the
+file is missing.
+
 ## Gateway
 
 `claude` and `codex` run through the Aperture gateway on the existing login.
